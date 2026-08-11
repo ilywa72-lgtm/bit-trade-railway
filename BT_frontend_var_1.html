@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>БитТрейд — Б/у техника и сборки ПК</title>
+
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --bg: #f5f7fa;
+            --card-bg: #ffffff;
+            --text: #333;
+            --gray: #7f8c8d;
+            --hover-shadow: 0 12px 24px rgba(44, 62, 80, 0.12);
+            --border-hover: #3498db;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* --- ШАПКА --- */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 24px;
+            border-bottom: 1px solid #e0e0e0;
+            background-color: var(--card-bg);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .brand {
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: var(--primary);
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            position: relative;
+        }
+
+        .brand::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 40%;
+            height: 3px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .tagline {
+            font-size: 0.95rem;
+            color: var(--gray);
+            margin-left: 18px;
+            border-left: 2px solid var(--primary);
+            padding-left: 16px;
+        }
+
+        h1 {
+            text-align: center;
+            margin: 30px 0 20px;
+            font-weight: 600;
+            font-size: 1.8rem;
+            display: none;
+        }
+
+        /* --- ФОРМА --- */
+        .add-form-container {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 32px;
+            border: 1px solid #e8e8e8;
+            border-radius: 14px;
+            background: var(--card-bg);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #dcdcdc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        button[type="submit"],
+        #searchBtn,
+        #resetFiltersBtn {
+            padding: 12px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: transform 0.15s, background 0.2s;
+        }
+
+        button:hover {
+            background: #34495e;
+            transform: translateY(-1px);
+        }
+
+        #resetFiltersBtn {
+            background: #ecf0f1;
+            color: #7f8c8d;
+        }
+
+        #resetFiltersBtn:hover {
+            background: #bdc3c7;
+            color: #2c3e50;
+        }
+
+        /* --- КАТАЛОГ: ГЛАВНОЕ ИСПРАВЛЕНИЕ --- */
+        .catalog-grid {
+            display: grid;
+            /* Ровно 4 карточки на больших экранах, и они не растягиваются */
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 28px;
+            max-width: 1200px;
+            margin: 0 auto 48px auto;
+            padding: 0 20px;
+            /* Ограничиваем ширину всей сетки, чтобы она не лезла на весь экран */
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            /* Убираем padding здесь, чтобы карточка была компактнее */
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid transparent;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            z-index: 1;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--hover-shadow);
+            border-color: var(--border-hover);
+            z-index: 3;
+        }
+
+        .card-image {
+            width: 100%;
+            height: auto;
+            max-height: 220px;
+            object-fit: contain;
+            margin-bottom: 16px;
+            display: block;
+            background-color: #fafafa;
+            border: 1px dashed #e0e0e0;
+            border-radius: 8px;
+            transition: border-color 0.3s, background-color 0.3s;
+            /* Важно: фиксируем минимальную высоту, чтобы карточки не «прыгали» */
+            min-height: 160px;
+        }
+
+        .card:hover .card-image {
+            border-color: var(--accent);
+            background-color: #f0f7ff;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+            line-height: 1.3;
+            /* Чтобы длинные названия не ломали верстку */
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .specs {
+            font-size: 0.9rem;
+            color: #666;
+            line-height: 1.4;
+            margin-bottom: 16px;
+            flex: 1;
+            /* Растягивает блок, чтобы цена всегда была внизу */
+        }
+
+        .specs div {
+            margin-bottom: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .specs strong {
+            color: var(--primary);
+        }
+
+        .card-price {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-align: right;
+            /* Цена всегда прижата к низу карточки */
+            margin-top: auto;
+        }
+
+        /* --- МОДАЛЬНОЕ ОКНО (ДЕТАЛИ ТОВАРА) --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 20px;
+            /* На мобильных делаем отступы по бокам, чтобы окно не было во весь экран */
+            box-sizing: border-box;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 600px;
+            /* Окно не шире 600px */
+            max-height: 90vh;
+            /* Окно занимает максимум 90% высоты экрана */
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+            animation: popIn 0.3s ease-out;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            /* Важно: скролл будет внутри modal-body */
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        /* ГЛАВНОЕ ДЛЯ МОДАЛКИ: ПРОКРУТКА */
+        .modal-body {
+            padding: 24px;
+            flex: 1;
+            overflow-y: auto;
+            /* Прокрутка только внутри тела окна */
+            max-height: calc(90vh - 120px);
+            /* Отнимаем высоту шапки и отступы */
+        }
+
+        /* Скроллбар для красоты (опционально) */
+        .modal-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-body::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .modal-body::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 4px;
+        }
+
+        .modal-body::-webkit-scrollbar-thumb:hover {
+            background: #aaa;
+        }
+
+        .modal-img-wrapper {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-image {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .defects-list {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+            background: #f9f9f9;
+            padding: 16px;
+            border-radius: 8px;
+        }
+
+        .defect-item {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            font-size: 0.95rem;
+        }
+
+        .defect-icon {
+            color: #e74c3c;
+            margin-right: 8px;
+            font-weight: bold;
+        }
+
+        .defect-ok {
+            color: #27ae60;
+        }
+
+        .defect-bad {
+            color: #e74c3c;
+        }
+
+        .loading {
+            text-align: center;
+            font-size: 1.25rem;
+            color: var(--gray);
+            margin: 60px 0;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .error {
+            text-align: center;
+            color: #d9534f;
+            font-weight: 600;
+            margin: 20px 0;
+        }
+
+        #message {
+            display: none;
+            color: #27ae60;
+            background: #eafaf1;
+            padding: 14px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            border-left: 5px solid #2ecc71;
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.15);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Шапка -->
+    <header>
+        <span class="brand">БИТТРЕЙД</span>
+        <span class="tagline">| Б/у техника • Сборки • Ремонт</span>
+    </header>
+
+    <!-- Форма добавления -->
+    <div class="add-form-container">
+        <h3>Добавить товар</h3>
+        <div id="message"></div>
+        <form id="addItemForm" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>Категория</label>
+                <select id="category" name="category">
+                    <option value="tv">Телевизоры</option>
+                    <option value="computer">Компьютеры</option>
+                    <option value="laptop">Ноутбуки</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Название</label>
+                <input type="text" name="title" placeholder="Ноутбук ASUS" required>
+            </div>
+            <div class="form-group">
+                <label>Цена (₽)</label>
+                <input type="number" name="price" placeholder="70000" required>
+            </div>
+            <div class="form-group">
+                <label>Фирма</label>
+                <input type="text" name="firm" placeholder="ASUS">
+            </div>
+            <div class="form-group">
+                <label>Фото (загружается на сервер)</label>
+                <input type="file" id="photoInput" name="photo" accept="image/*">
+            </div>
+
+            <!-- Динамические поля (характеристики) -->
+            <div id="dynamic-fields"></div>
+
+            <!-- БЛОК ДЕФЕКТОВ (готовые пункты) -->
+            <div style="border-top: 1px solid #ddd; padding-top: 20px; margin-top: 20px;">
+                <h4 style="margin:0 0 12px; color:var(--primary);">Дефекты и состояние</h4>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="form-group" style="margin-bottom:8px;">
+                        <label>Царапины</label>
+                        <select name="defect_scratches" style="width:100%;">
+                            <option value="нет">Нет</option>
+                            <option value="есть">Есть</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:8px;">
+                        <label>Потёртости</label>
+                        <select name="defect_abrasions" style="width:100%;">
+                            <option value="нет">Нет</option>
+                            <option value="есть">Есть</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="form-group" style="margin-bottom:8px;">
+                        <label>Трещины</label>
+                        <select name="defect_cracks" style="width:100%;">
+                            <option value="нет">Нет</option>
+                            <option value="есть">Есть</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:8px;">
+                        <label>Состояние</label>
+                        <select name="condition" style="width:100%;">
+                            <option value="рабочее">Рабочее</option>
+                            <option value="сломано">Сломано</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" style="margin-top:20px;">Добавить товар</button>
+        </form>
+    </div>
+
+    <!-- Фильтры -->
+    <div style="max-width: 1200px; margin: 30px auto 20px auto; padding: 0 20px;">
+        <div style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 220px;">
+                <label style="display:block; margin-bottom:6px; font-weight:500; color:#555;">Поиск</label>
+                <input id="searchInput" type="text" placeholder="ASUS, ноутбук"
+                    style="width: 100%; padding: 10px 12px; border: 1px solid #dcdcdc; border-radius: 6px; box-sizing:border-box;">
+            </div>
+            <button id="searchBtn">Найти</button>
+        </div>
+        <div
+            style="margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 18px;">
+            <div class="form-group" style="margin-bottom:0;">
+                <label style="font-weight:500; color:#555;">Категория</label>
+                <select id="filterCategory" style="width:100%;">
+                    <option value="">Все</option>
+                    <option value="tv">ТВ</option>
+                    <option value="computer">ПК</option>
+                    <option value="laptop">Ноуты</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label style="font-weight:500; color:#555;">Фирма</label>
+                <input id="filterFirm" type="text" placeholder="ASUS" style="width:100%;">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label style="font-weight:500; color:#555;">От (₽)</label>
+                <input id="minPrice" type="number" placeholder="от" style="width:100%;">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label style="font-weight:500; color:#555;">До (₽)</label>
+                <input id="maxPrice" type="number" placeholder="до" style="width:100%;">
+            </div>
+        </div>
+        <button id="resetFiltersBtn" style="margin-top:16px;">Сбросить</button>
+    </div>
+
+    <div id="app" class="loading">Загружаем товары...</div>
+
+    <!-- МОДАЛЬНОЕ ОКНО (ДЕТАЛИ ТОВАРА) -->
+    <div class="modal-overlay" id="itemModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title" id="modalTitle">Название товара</span>
+                <button class="close-btn" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-img-wrapper">
+                    <img id="modalImage" class="modal-image" src="" alt="Фото товара">
+                </div>
+                <h3 id="modalFullTitle" style="color:var(--primary); margin:0 0 16px;"></h3>
+                <p style="font-size:1.4rem; font-weight:800; color:var(--primary); margin:0 0 24px;">
+                    <span id="modalPrice">0 ₽</span>
+                </p>
+
+                <h4 style="margin:0 0 12px; color:var(--primary);">Характеристики</h4>
+                <div id="modalSpecs" style="margin-bottom:24px; color:#666; line-height:1.5;"></div>
+
+                <h4 style="margin:0 0 12px; color:var(--primary);">Дефекты и состояние</h4>
+                <ul class="defects-list" id="modalDefects">
+                    <!-- Сюда JS будет вставлять пункты дефектов -->
+                </ul>
+
+                <p id="modalConditionText" style="font-weight:600; margin-top:12px;"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://127.0.0.1:8000';
+
+        // --- ЛОГИКА ПОЛЕЙ (динамические поля под категорию) ---
+        const categoryToFields = {
+            tv: [{ label: 'Диагональ', type: 'number', name: 'diagonal' }],
+            computer: [{ label: 'Видеокарта', type: 'text', name: 'gpu_vendor' }, { label: 'RAM (ГБ)', type: 'number', name: 'ram' }],
+            laptop: [{ label: 'Диагональ', type: 'number', name: 'diagonal' }, { label: 'RAM (ГБ)', type: 'number', name: 'ram' }]
+        };
+
+        const categorySelect = document.getElementById('category');
+        const dynamicFields = document.getElementById('dynamic-fields');
+
+        function renderFields() {
+            if (!categorySelect || !dynamicFields) return;
+            const category = categorySelect.value;
+            const fields = categoryToFields[category] || [];
+            dynamicFields.innerHTML = '';
+            fields.forEach(field => {
+                const div = document.createElement('div');
+                div.className = 'form-group';
+                const label = document.createElement('label');
+                label.textContent = field.label;
+                label.style.display = 'block';
+                label.style.marginBottom = '6px';
+                label.style.fontWeight = '500';
+                label.style.color = '#555';
+
+                let input;
+                if (field.type === 'select') {
+                    input = document.createElement('select');
+                    field.options.forEach(opt => {
+                        const option = document.createElement('option');
+                        option.value = opt;
+                        option.textContent = opt;
+                        input.appendChild(option);
+                    });
+                } else {
+                    input = document.createElement('input');
+                    input.type = field.type;
+                    if (field.type === 'number') input.step = '0.1';
+                }
+                input.name = field.name;
+
+                div.appendChild(label);
+                div.appendChild(input);
+                dynamicFields.appendChild(div);
+            });
+        }
+
+        if (categorySelect && dynamicFields) {
+            categorySelect.addEventListener('change', renderFields);
+            renderFields();
+        }
+
+        // --- МОДАЛЬНОЕ ОКНО: ОТКРЫТИЕ/ЗАКРЫТИЕ ---
+        const modal = document.getElementById('itemModal');
+        const closeBtn = document.getElementById('closeModalBtn');
+
+        closeBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) modal.style.display = 'none';
+        });
+
+        function openModal(item) {
+            document.getElementById('modalTitle').textContent = item.title;
+            document.getElementById('modalFullTitle').textContent = item.title;
+            document.getElementById('modalPrice').textContent = (item.price || 0).toLocaleString() + ' ₽';
+
+            const imgEl = document.getElementById('modalImage');
+            imgEl.src = item.photo || '';
+            imgEl.alt = item.title;
+
+            // Характеристики (все кроме основных и кроме дефектов)
+            const specsDiv = document.getElementById('modalSpecs');
+            specsDiv.innerHTML = '';
+            for (const key in item) {
+                // Сюда НЕ включаем дефекты и состояние — они будут отдельно
+                if (['title', 'price', 'photo', 'id', 'category', 'firm', 'condition', 'defect_scratches', 'defect_abrasions', 'defect_cracks'].includes(key)) continue;
+                const val = item[key];
+                if (val) {
+                    specsDiv.innerHTML += `<div><strong>${escapeHtml(String(key))}:</strong> ${escapeHtml(String(val))}</div>`;
+                }
+            }
+
+            // Дефекты (красиво оформляем)
+            const defectsList = document.getElementById('modalDefects');
+            defectsList.innerHTML = `
+                <li class="defect-item">
+                    <span class="defect-icon ${item.defect_scratches === 'есть' ? 'defect-bad' : 'defect-ok'}">●</span>
+                    Царапины: <strong>${item.defect_scratches}</strong>
+                </li>
+                <li class="defect-item">
+                    <span class="defect-icon ${item.defect_abrasions === 'есть' ? 'defect-bad' : 'defect-ok'}">●</span>
+                    Потёртости: <strong>${item.defect_abrasions}</strong>
+                </li>
+                <li class="defect-item">
+                    <span class="defect-icon ${item.defect_cracks === 'есть' ? 'defect-bad' : 'defect-ok'}">●</span>
+                    Трещины: <strong>${item.defect_cracks}</strong>
+                </li>
+            `;
+
+            const conditionText = document.getElementById('modalConditionText');
+            const isWorking = item.condition === 'рабочее';
+            conditionText.textContent = `Состояние: ${item.condition}`;
+            conditionText.style.color = isWorking ? '#27ae60' : '#e74c3c';
+            conditionText.style.fontWeight = 'bold';
+
+            modal.style.display = 'flex';
+        }
+
+        // --- ЗАГРУЗКА ДАННЫХ ---
+        async function loadItems() {
+            const app = document.getElementById('app');
+            app.className = 'loading';
+            app.textContent = 'Загружаем товары...';
+
+            try {
+                const res = await fetch(`${API_URL}/items`);
+                if (!res.ok) throw new Error('Сервер недоступен');
+                const data = await res.json();
+                renderCatalog(data);
+            } catch (err) {
+                console.error(err);
+                app.className = '';
+                app.innerHTML = '<p class="error" style="text-align:center">Не удалось загрузить товары. Проверь, запущен ли сервер (uvicorn).</p>';
+            }
+        }
+
+        // --- ФИЛЬТРЫ И ПОИСК ---
+        function applyFilters(items) {
+            const search = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+            const cat = document.getElementById('filterCategory')?.value || '';
+            const firm = (document.getElementById('filterFirm')?.value || '').toLowerCase().trim();
+            const min = document.getElementById('minPrice')?.value ? parseFloat(document.getElementById('minPrice').value) : null;
+            const max = document.getElementById('maxPrice')?.value ? parseFloat(document.getElementById('maxPrice').value) : null;
+
+            return items.filter(item => {
+                if (search && !item.title.toLowerCase().includes(search) && !(item.firm || '').toLowerCase().includes(search)) {
+                    return false;
+                }
+                if (cat && item.category !== cat) {
+                    return false;
+                }
+                if (firm && !(item.firm || '').toLowerCase().includes(firm)) {
+                    return false;
+                }
+                if (min !== null && (item.price || 0) < min) {
+                    return false;
+                }
+                if (max !== null && (item.price || 0) > max) {
+                    return false;
+                }
+                return true;
+            });
+        }
+
+        // --- ОТРИСОВКА КАРТОЧЕК (ГЛАВНАЯ СТРАНИЦА) ---
+        function renderCatalog(items) {
+            const app = document.getElementById('app');
+            app.className = '';
+            app.innerHTML = '';
+
+            const filtered = applyFilters(items);
+
+            if (filtered.length === 0) {
+                app.innerHTML = '<p style="text-align:center; color:#777; margin-top:30px;">Товары не найдены по заданным фильтрам</p>';
+                return;
+            }
+
+            // Создаём контейнер-сетку
+            const grid = document.createElement('div');
+            grid.className = 'catalog-grid';
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+
+                const imgSrc = item.photo || 'https://via.placeholder.com/260x220?text=Нет+фото';
+
+                let specsHtml = '';
+                for (const key in item) {
+                    if (['title', 'price', 'photo', 'id', 'category', 'firm', 'condition', 'defect_scratches', 'defect_abrasions', 'defect_cracks'].includes(key)) continue;
+                    const val = item[key];
+                    if (val) {
+                        specsHtml += `<div><strong>${escapeHtml(String(key))}:</strong> ${escapeHtml(String(val))}</div>`;
+                    }
+                }
+
+                card.innerHTML = `
+                    <img src="${imgSrc}" alt="${escapeHtml(item.title)}" class="card-image">
+                    <div class="card-title">${escapeHtml(item.title)}</div>
+                    ${specsHtml ? `<div class="specs">${specsHtml}</div>` : ''}
+                    <div class="card-price">${(item.price || 0).toLocaleString()} ₽</div>
+                `;
+
+                card.addEventListener('click', () => openModal(item));
+                grid.appendChild(card);
+            });
+
+            app.appendChild(grid);
+        }
+
+
+        // Простая защита от XSS
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Обработчики кнопок фильтров
+        document.getElementById('searchBtn').addEventListener('click', loadItems);
+        document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterCategory').value = '';
+            document.getElementById('filterFirm').value = '';
+            document.getElementById('minPrice').value = '';
+            document.getElementById('maxPrice').value = '';
+            loadItems();
+        });
+
+        // Обработка формы добавления товара
+        const form = document.getElementById('addItemForm');
+        if (form) {
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const formData = new FormData(form);
+                const data = Object.fromEntries(formData.entries());
+
+                // Если есть файл — добавляем его отдельно, иначе FormData сам всё соберёт
+                const photoInput = document.getElementById('photoInput');
+                if (photoInput && photoInput.files.length > 0) {
+                    formData.append('photo', photoInput.files[0]);
+                }
+
+                try {
+                    const res = await fetch(`${API_URL}/items`, {
+                        method: 'POST',
+                        body: formData,
+                        // Не ставим Content-Type вручную — браузер сам поставит multipart/form-data с boundary
+                    });
+
+                    if (!res.ok) {
+                        throw new Error('Ошибка при добавлении товара');
+                    }
+
+                    const result = await res.json();
+                    document.getElementById('message').style.display = 'block';
+                    document.getElementById('message').textContent = 'Товар успешно добавлен!';
+                    form.reset();
+                    photoInput.value = ''; // сбрасываем поле файла
+                    renderFields(); // перерисовываем динамические поля
+                    loadItems(); // обновляем каталог
+                } catch (err) {
+                    console.error(err);
+                    document.getElementById('message').style.display = 'block';
+                    document.getElementById('message').style.color = '#d9534f';
+                    document.getElementById('message').style.background = '#fdedec';
+                    document.getElementById('message').textContent = 'Не удалось добавить товар. Проверьте сервер.';
+                }
+            });
+        }
+
+        // Запуск загрузки при старте
+        loadItems();
+    </script>
+</body>
+
+</html>
